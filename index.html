@@ -196,29 +196,6 @@ th,td{text-align:left;padding:9px 16px 9px 0;border-bottom:1px solid var(--line)
 </div>
 </section>
 
-<section class="w">
-<div class="head"><h2>Can cheaper measurements tell the failures apart?</h2>
-<div><p>Running 300 plans per episode in a simulator is expensive. Could a cheaper number do the job? We compared four, all on the unadapted model.</p>
-<p>Two of them separate color from square. We only saw that after having the results, and only on these shifts, so they are a lead to test, not a method.</p></div></div>
-<style>
-.cheap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(32px,6vw,88px)}
-.cheap>div{border-top:2px solid var(--ink);padding-top:16px}
-.cheap>div>p{color:var(--soft);font-size:16px;margin:0 0 24px}
-.cheap h4{font-size:17px;line-height:1.35;font-weight:600;margin:0}
-.cheap .m>div+div{margin-top:32px}
-.m p{color:var(--soft);font-size:15px;line-height:1.5;margin:2px 0 12px}.m p.n{margin:8px 0 0}
-.row{display:grid;grid-template-columns:60px minmax(0,1fr) 88px;gap:12px;align-items:center;height:30px;font-size:15px}
-.row b{font-weight:600;font-variant-numeric:tabular-nums}
-.bar{position:relative;height:14px;background:var(--ground)}.bar i{position:absolute;top:0;bottom:0;background:var(--ink)}.bar i.r{opacity:.4}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--soft)}
-@media(max-width:800px){.cheap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div class="cheap">
-<div><h3>Two don’t say which part failed</h3><p>They change in both worlds, so they only tell you that something is wrong.</p><div class="m"><div><h4>Raw prediction error</h4><p>Mean squared error, one step ahead.</p><div class="row"><span>Color</span><div class="bar"><i style="left:0.0%;width:52.0%"></i><u style="left:0.0%"></u></div><b>0.52</b></div><div class="row"><span>Square</span><div class="bar"><i style="left:0.0%;width:52.0%"></i><u style="left:0.0%"></u></div><b>0.52</b></div><p class="n">The same number for two different failures. In the training world it is 0.023.</p></div><div><h4>Reading the state from encoded latents</h4><p>R² of a frozen linear probe. The lighter end is the range over horizons.</p><div class="row"><span>Color</span><div class="bar"><i style="left:9.1%;width:74.5%"></i><i class="r" style="left:83.6%;width:3.6%"></i><u style="left:9.1%"></u></div><b>0.82–0.86</b></div><div class="row"><span>Square</span><div class="bar"><i style="left:9.1%;width:69.1%"></i><i class="r" style="left:78.2%;width:1.8%"></i><u style="left:9.1%"></u></div><b>0.76–0.78</b></div><p class="n">It drops more in square, where encoded latents still rank plans well. In the training world it is 0.91–0.98.</p></div></div></div>
-<div><h3>Two do, on these shifts</h3><p>They look at what the predictor does, and neither needs a simulator.</p><div class="m"><div><h4>Error against copying the last latent</h4><p>How many times the error of a baseline that predicts nothing moves.</p><div class="row"><span>Color</span><div class="bar"><i style="left:0.0%;width:7.7%"></i><u style="left:0.0%"></u></div><b>about 1×</b></div><div class="row"><span>Square</span><div class="bar"><i style="left:0.0%;width:100.0%"></i><u style="left:0.0%"></u></div><b>13×</b></div><p class="n">In square things move much less per step, so copying is hard to beat, and the predictor overshoots. In the training world it is about 0.07×.</p></div><div><h4>Reading the state from predicted latents</h4><p>R² of the same probe, five steps into the rollout.</p><div class="row"><span>Color</span><div class="bar"><i style="left:9.1%;width:62.7%"></i><u style="left:9.1%"></u></div><b>0.69</b></div><div class="row"><span>Square</span><div class="bar"><i style="left:4.5%;width:4.5%"></i><u style="left:9.1%"></u></div><b>−0.05</b></div><p class="n">In square the predicted state can no longer be read. After one step it was 0.84 in color and 0.55 in square.</p></div></div></div>
-</div>
-</section>
-
 <section id="limits" class="w">
 <style>
 .lim{background:var(--ground);border-radius:10px;padding:clamp(28px,5vw,64px)}.lim .head{margin:0}
