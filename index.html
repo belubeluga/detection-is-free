@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Detection Is Free, Diagnosis Is Not</title>
+<meta name="claude:search" content="Project page for the paper Detection Is Free, Diagnosis Is Not, on finding out whether the encoder or the predictor of a JEPA latent world model fails after its world changes. A visual breakdown with 3D animations, a five-step analysis, two result charts, limits and a BibTeX citation. White, minimal research companion page.">
+<meta name="description" content="When a JEPA world model fails after its world changes, which part broke: the encoder or the predictor? A visual breakdown of the paper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Detection Is Free, Diagnosis Is Not">
+<meta property="og:description" content="When a world model fails, which part broke: the encoder or the predictor?">
+<meta property="og:image" content="media/question.jpg">
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#0c0d10;--soft:#565b66;--line:#dfe2e7;--ground:#f3f4f6;--enc:#2f6bd6;--pred:#c98a0f;--full:#565b66}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+section.w{padding-top:clamp(88px,11vw,152px)}
+h2{font-size:clamp(30px,4vw,50px);line-height:1.05;letter-spacing:-.035em;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;letter-spacing:-.01em;font-weight:600;margin:0 0 6px}
+p{margin:0 0 1em;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--enc);outline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px clamp(32px,6vw,88px);margin-bottom:clamp(28px,4vw,52px)}
+figure{margin:0}
+figure video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:var(--ground)}
+figcaption{display:flex;gap:8px 24px;justify-content:space-between;align-items:flex-start;padding-top:8px;font-size:15px;line-height:1.5;color:var(--soft)}
+figcaption span{padding-top:10px;max-width:76ch}
+.ctl{display:flex;flex:none;gap:4px}
+button{font:500 15px Geist,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:6px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{background:var(--ground)}
+figure+figure{margin-top:clamp(36px,5vw,64px)}
+.e,.p{font-weight:600}.e{color:var(--enc)}.p{color:#946200}
+@media(max-width:800px){.head{grid-template-columns:minmax(0,1fr)}figcaption{flex-direction:column}figcaption span{padding-top:4px}.ctl{margin-left:-12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:clamp(28px,4vw,48px)}
+.top nav{display:flex;flex-wrap:wrap;gap:0 22px;font-size:15px;margin-bottom:clamp(36px,6vw,76px)}
+.top nav a{text-decoration:none;color:var(--soft);padding:10px 0}.top nav a:hover{color:var(--ink)}
+h1{font-size:clamp(42px,8.2vw,112px);line-height:.96;letter-spacing:-.055em;font-weight:600;margin:0 0 clamp(22px,3vw,36px) -.04em}
+h1 span{display:block}
+.intro{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:24px clamp(32px,6vw,88px);margin-bottom:clamp(28px,4vw,48px)}
+.intro .lede{font-size:clamp(19px,1.8vw,23px);line-height:1.42;letter-spacing:-.012em}
+.by b{font-weight:600}.by p{margin-bottom:4px}.by .aff{color:var(--soft);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);text-decoration:none;font-weight:500;font-size:16px}
+.links a:first-child{background:var(--ink);color:#fff}.links a:hover{background:var(--ground)}.links a:first-child:hover{background:#30333a}
+@media(max-width:800px){.intro{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top w">
+<nav aria-label="Sections"><a href="#model">The model</a><a href="#shifts">The shifts</a><a href="#analysis">The analysis</a><a href="#color">Color</a><a href="#square">Square</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#cite">Cite</a></nav>
+<h1><span>Detection Is Free,</span><span>Diagnosis Is Not</span></h1>
+<div class="intro">
+<p class="lede">A world model’s prediction error jumps when its world changes, so noticing the shift is easy. Knowing which part stopped working, the encoder or the predictor, is not.</p>
+<div class="by">
+<p><b>Pablo Wasinger, Belén Götz, Gastón Castro</b></p>
+<p class="aff">Universidad de San Andrés (UdeSA). Gastón Castro is also at CONICET.</p>
+<p class="aff">InterpScience Workshop at NeurIPS 2026</p>
+<div class="links"><a href="https://arxiv.org/abs/2612.07580">Read on arXiv</a><a href="https://arxiv.org/pdf/2612.07580">PDF</a><a href="#cite">BibTeX</a></div>
+</div>
+</div>
+<figure data-v="question" data-l="A JEPA world model predicts the next latent. The agent is recolored, prediction error jumps, and the encoder and predictor are both suspects."><figcaption><span>The agent is recolored and the error jumps. The number alone doesn’t say what failed. Latent values and paths are schematic.</span></figcaption></figure>
+</header>
+
+<main>
+<section id="model" class="w">
+<div class="head"><h2>The planner leans on two representations</h2>
+<div><p>JEPA world models like <a href="https://arxiv.org/abs/2603.19312">LeWM</a> learn from pixels without reconstructing them. An encoder maps each frame to a latent. A predictor rolls that latent forward given actions. A Gaussian regularizer keeps the latents from collapsing.</p>
+<p>To act, a planner samples action sequences, rolls each one through the predictor, and keeps those that end closest to the latent of a goal image. So it depends on <span class="e">encoded</span> latents, which come from real frames, and <span class="p">predicted</span> latents, which come from rollouts.</p></div></div>
+<figure data-v="architecture" data-l="How the model trains: two frames are encoded, the predictor advances the first latent given the action, and the prediction is compared with the second latent."><figcaption><span>Training. The prediction is compared with the next encoded latent. There is no decoder.</span></figcaption></figure>
+<figure data-v="planning" data-l="How the model plans: many rollouts leave the current latent, and the one ending closest to the goal latent is executed."><figcaption><span>Planning with the cross-entropy method. The best plan is executed, then the model plans again.</span></figcaption></figure>
+</section>
+
+<section id="shifts" class="w">
+<div class="head"><h2>We change the world in controlled ways</h2>
+<p>The testbed is PushT, where a circular agent pushes a T-shaped block to a goal pose. We train one LeWM-style model (ViT-tiny encoder, 64-pixel frames, 192-dimensional latent) on 8,020 episodes from a weak scripted policy, then move it to worlds it never saw.</p></div>
+<figure data-v="worlds" data-l="The same actions played in the color, cog and square worlds."><figcaption><span>The same actions in the three shifted worlds.</span></figcaption></figure>
+<style>
+.defs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:36px 0 0}
+.defs dt{font-weight:600;font-size:19px}.defs dd{margin:4px 0 0;color:var(--soft);font-size:16px;line-height:1.5}
+@media(max-width:900px){.defs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.defs{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style>
+<dl class="defs">
+<div><dt>Color</dt><dd>The agent is recolored. Trajectories stay bit-identical, so only pixels change.</dd></div>
+<div><dt>Cog</dt><dd>The block’s center of mass moves. Dynamics change and the frames don’t show it.</dd></div>
+<div><dt>Square</dt><dd>The agent is bigger and slower. Pixels and dynamics change together.</dd></div>
+<div><dt>Shape-only</dt><dd>A control: a square agent with the circle’s area and speed.</dd></div>
+</dl>
+</section>
+
+<section class="w">
+<div class="head"><h2>The same error can hide two different failures</h2>
+<p>One-step prediction error goes from 0.023 in the training world to 0.52 in both color and square. The model plans in neither: success is 0.02 and 0.00. A signal computed from the model’s own raw error registers both shifts, and can’t say which representation stopped serving the planner.</p></div>
+<figure data-v="same-error" data-l="Two bars of equal height, 0.52 for color and 0.52 for square. Color is labeled encoder and square is labeled predictor."><figcaption><span>One-step prediction error (mean squared error). Latent scales differ across worlds, so the equality itself says little.</span></figcaption></figure>
+</section>
+
+<section id="analysis" class="w">
+<div class="head"><h2>So the verdict rests on the simulator</h2>
+<p>We analyze each shift in five steps. The verdicts come from where executed plans really end, not from the model’s own error. The first four steps retrain nothing.</p></div>
+<style>
+.steps{list-style:none;counter-reset:s;margin:0 0 clamp(36px,5vw,64px);padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:14px;font-size:16px;line-height:1.5;color:var(--soft)}
+.steps h3{color:var(--ink)}.steps h3::before{content:counter(s) ". "}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<ol class="steps">
+<li><h3>Shift</h3>Change appearance, dynamics or both, in a known way.</li>
+<li><h3>Rank</h3>Run 300 fixed plans per episode. Does the planner’s cost still order them by true outcome?</li>
+<li><h3>Describe</h3>Read what changed in the flagged latents with a frozen state probe.</li>
+<li><h3>Intervene</h3>Change only what the planner sees, to test whether that change causes the failure.</li>
+<li><h3>Adapt</h3>Fine-tune one module at a time, as a check that could refute the verdict.</li>
+</ol>
+<figure data-v="ranker" data-l="Ten plans ordered by the simulator, by the cost on encoded latents and by the cost on predicted latents. In square, the encoded order holds and the predicted order scrambles."><figcaption><span>Step 2, with 10 of the 300 plans shown. A drop counts only if its 95% interval falls entirely below the same model’s in its training world. The audit follows <a href="https://arxiv.org/abs/2610.05550">Min et al. (2026)</a>; reading it across controlled shifts is ours.</span></figcaption></figure>
+</section>
+
+<style>
+.find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px}
+.find div{font-size:16px;line-height:1.52;color:var(--soft)}.find h3{color:var(--ink)}.find b{color:var(--ink);font-weight:600}
+@media(max-width:1000px){.find{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.find{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<section id="color" class="w">
+<div class="head"><h2>Color breaks what the encoder gives the planner</h2>
+<p>Nothing moves differently, yet success falls to 0.02. The same state, rendered in another color, lands somewhere else in latent space, by more than half the latents’ spread.</p></div>
+<figure data-v="color" data-l="The same PushT state in blue and in red passes through the encoder. The latent shifts by 0.59 times the latent spread."><figcaption><span>The same state, two renders. The shift averages 0.59 of the latent spread.</span></figcaption></figure>
+<div class="find">
+<div><h3>Rank</h3><span class="e">Encoded</span> latents order plans at ρ&nbsp;=&nbsp;<b>0.27</b>, against <b>0.45</b> in the training world. The test can’t separate the encoder from the cost that reads it.</div>
+<div><h3>Describe</h3>The state stays readable on average (R² 0.82 to 0.86), but the shift moves the decoded state by 0.58, more than one real model step (0.46).</div>
+<div><h3>Intervene</h3>Adding the color shift to a healthy planner’s latents takes success from <b>0.59</b> to <b>0.05</b>. A quarter of it is enough to reach 0.38.</div>
+<div><h3>Adapt</h3>Tuning the encoder alone recovers no less than full fine-tuning. Tuning only the predictor stays at or below 0.10.</div>
+</div>
+</section>
+
+<section id="square" class="w">
+<div class="head"><h2>Square breaks what the predictor imagines</h2>
+<p>The agent looks different here too, but the encoder’s latents still order plans well. What fails is the rollout: the predictor imagines the agent going much farther than it really does.</p></div>
+<figure data-v="square" data-l="In the square world, the predicted agent travels 4.2 times as far as the encoded one over five steps."><figcaption><span>Agent travel five model steps ahead, read by the same probe: 1.18 predicted against 0.28 encoded, in standard deviations.</span></figcaption></figure>
+<div class="find">
+<div><h3>Rank</h3><span class="e">Encoded</span> latents order plans at ρ&nbsp;=&nbsp;<b>0.77</b>. <span class="p">Predicted</span> ones don’t: ρ&nbsp;=&nbsp;<b>−0.09</b>.</div>
+<div><h3>Describe</h3>The predictor imagines the agent moving about four times too far, which is also the designed ratio of agent speeds.</div>
+<div><h3>Intervene</h3>Scaling the actions the predictor sees by ¼ lifts success from <b>0.00</b> to <b>0.28</b> with no retraining. Most of the distance to adapted models remains.</div>
+<div><h3>Adapt</h3>Tuning the predictor recovers most of full fine-tuning. Tuning the encoder alone still recovers about half, which we can’t explain.</div>
+</div>
+</section>
+
+<section class="w">
+<div class="head"><h2>A drop in ranking is a correlation, so we intervene</h2>
+<p>The weights, the cost and the planner stay fixed. In color we impose the measured change on a planner that works. In square we undo it in a planner that fails. Repair by fine-tuning can’t carry this claim: a module that recovers success isn’t necessarily the one that broke.</p></div>
+<figure data-v="interventions" data-l="Left: success falls from 0.59 to 0.38, 0.16 and 0.05 as more color shift is added. Right: success rises from 0.00 to 0.28 when actions are scaled by one quarter."><figcaption><span>Closed-loop success on 100 test windows, with one planner seed.</span></figcaption></figure>
+</section>
+
+<section id="results" class="w">
+<div class="head"><h2>Color and square are flagged differently, and cog isn’t flagged</h2>
+<p>Cog lowers success only mildly, 0.44 against 0.57 with overlapping intervals. Neither ranking falls below the reference, so the analysis assigns no verdict, although adaptation there leans toward the predictor.</p></div>
+<style>
+.chart{border-top:1px solid var(--line);padding-top:22px}
+.chart+.chart{margin-top:clamp(56px,7vw,88px)}
+.chart>p{color:var(--soft);font-size:16px;margin-bottom:18px;max-width:76ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin:0 0 14px;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:8px}.key i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rk{display:grid;grid-template-columns:110px minmax(0,1fr) 220px;gap:0 24px;align-items:center}
+.rk>div{height:76px;display:flex;flex-direction:column;justify-content:center}
+.rk .v{font-size:15px;line-height:1.4;color:var(--soft)}.rk .v b{color:var(--ink);font-weight:600}
+.tr{position:relative;border-top:1px solid var(--line)}
+.band{position:absolute;top:0;bottom:0;background:var(--c);opacity:.13}
+.ci,.dot,.num{position:absolute}.ci{height:2px;background:var(--c)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff}
+.num{font-size:14px;font-weight:600;transform:translateY(-50%);padding-left:8px;white-space:nowrap}
+.rk .ax{height:30px;position:relative;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+.ax span{position:absolute;top:5px;transform:translateX(-50%)}
+.multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.multi svg{width:100%;height:270px;display:block;overflow:visible}
+.multi text{font:14px Geist,system-ui,sans-serif;fill:var(--soft)}
+details{margin-top:20px}summary{cursor:pointer;font-weight:500;font-size:16px;padding:10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%;min-width:640px}
+th,td{text-align:left;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;padding:7px 11px;border-radius:6px;white-space:pre;display:none}
+@media(max-width:860px){.multi{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:64px minmax(0,1fr);gap:0 12px}.rk .v{grid-column:1/-1;height:auto;padding:0 0 18px}.rk .sp{display:none}}
+</style>
+<div class="chart">
+<h3>Does the planner’s cost still rank plans by where they end?</h3>
+<p>Spearman correlation with the true outcome, mean over 100 episodes, with 95% intervals. The shaded bands are the reference: the same model in its training world.</p>
+<ul class="key"><li><i style="--c:var(--enc)"></i>Encoded latents</li><li><i style="--c:var(--pred)"></i>Predicted latents</li></ul>
+<div class="rk" id="rk"></div>
+</div>
+<div class="chart">
+<h3>What does adapting one module recover?</h3>
+<p>Closed-loop success against the number of target episodes used for fine-tuning. Mean of three seeds, with 95% intervals. The dashed line is the model in its own world (0.57), and 0 episodes is the unadapted model.</p>
+<ul class="key"><li><i style="--c:var(--enc)"></i>Encoder only</li><li><i style="--c:var(--pred)"></i>Predictor only</li><li><i style="--c:var(--full)"></i>Full fine-tuning</li></ul>
+<div class="multi" id="multi"></div>
+<details><summary>Show the numbers as a table</summary><div class="scroll"><table><thead><tr><th>World</th><th>Regime</th><th>0 episodes</th><th>20</th><th>100</th><th>1000</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+</div>
+</section>
+
+<section class="w">
+<div class="head"><h2>Can cheaper measurements tell the failures apart?</h2>
+<div><p>Raw prediction error and how well a probe reads the state from encoded latents both register color and square, but don’t say which representation fails.</p>
+<p>Two others do separate them, without a simulator: the error relative to a baseline that copies the last latent (about 1 in color, 13 in square), and probe accuracy on predicted states. We found this post hoc, and it is untested beyond these shifts.</p></div></div>
+</section>
+
+<section id="limits" class="w">
+<style>
+.lim{background:var(--ground);border-radius:10px;padding:clamp(28px,5vw,64px)}.lim .head{margin:0}
+.lim ul{margin:0;padding:0;list-style:none}.lim li{padding:12px 0;border-bottom:1px solid #d3d7de}.lim li:first-child{padding-top:0}.lim li:last-child{border:0;padding-bottom:0}
+</style>
+<div class="lim"><div class="head">
+<div><h2>This is a case study, not a validated diagnostic</h2></div>
+<ul>
+<li>It covers one model, one environment and three shifts, and the analysis was designed on those same shifts.</li>
+<li>The steps agree in color, agree in part in square, and don’t flag cog’s mild loss.</li>
+<li>The ranking test can’t separate the encoder from the cost, and its rule is uncalibrated beyond these shifts.</li>
+<li>Square changes size and speed together. No world changes speed alone.</li>
+<li>Every fine-tuned model descends from a single pretrained one.</li>
+</ul></div></div>
+</section>
+</main>
+
+<style>
+pre{margin:0;overflow-x:auto;background:var(--ground);border-radius:10px;padding:22px 24px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.cite .head{margin-bottom:24px;align-items:end}.cite .head div{justify-self:end}
+footer{padding:clamp(56px,7vw,96px) 0 48px;font-size:15px;color:var(--soft)}
+@media(max-width:800px){.cite .head div{justify-self:start;margin-left:-12px}}
+</style>
+<section id="cite" class="w cite">
+<div class="head"><h2>Cite the paper</h2><div><button id="copy">Copy BibTeX</button></div></div>
+<pre id="bib" tabindex="0">@article{wasinger2026detection,
+  title         = {Detection Is Free, Diagnosis Is Not: Externally Validated
+                   Failure Characterization for Latent World Models},
+  author        = {Wasinger, Pablo and G{\"o}tz, Bel{\'e}n and Castro, Gast{\'o}n},
+  journal       = {arXiv preprint arXiv:2612.07580},
+  year          = {2026},
+  eprint        = {2612.07580},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  note          = {InterpScience Workshop at NeurIPS 2026}
+}</pre>
+</section>
+<footer><div class="w"><p>Numbers on this page come from the <a href="https://arxiv.org/html/2612.07580v1">paper</a>. In the animations, plans and outcomes illustrate the method; the quoted values are the paper’s.</p></div></footer>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// Videos: each <figure data-v> plays media/<name>.mp4 while it is on screen.
+const seen=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{
+  if(on){ if(!v.dataset.off) v.play().catch(()=>{}) } else v.pause();
+}),{threshold:.35});
+for(const f of document.querySelectorAll('figure[data-v]')){
+  const v=document.createElement('video'), n=f.dataset.v;
+  Object.assign(v,{src:`media/${n}.mp4`,poster:`media/${n}.jpg`,muted:true,loop:true,playsInline:true,preload:'none'});
+  v.setAttribute('aria-label',f.dataset.l);
+  if(still) v.dataset.off=1;
+  const c=document.createElement('div'); c.className='ctl';
+  const play=document.createElement('button'), full=document.createElement('button');
+  play.textContent='Play'; full.textContent='Full screen';
+  play.onclick=()=>{ if(v.paused){delete v.dataset.off;v.play().catch(()=>{})} else {v.dataset.off=1;v.pause()} };
+  full.onclick=()=>{ const r=v.requestFullscreen||v.webkitEnterFullscreen; try{r?.call(v)?.catch?.(()=>{})}catch{} };
+  v.onplay=()=>play.textContent='Pause'; v.onpause=()=>play.textContent='Play';
+  c.append(play,full); f.prepend(v); f.querySelector('figcaption').append(c); seen.observe(v);
+}
+
+// Tooltip shared by both charts.
+const tip=$('#tip');
+addEventListener('pointermove',e=>{
+  const t=e.target.closest?.('[data-tip]'); tip.style.display=t?'block':'none';
+  if(t){ tip.textContent=t.dataset.tip; const w=tip.offsetWidth;
+    tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px'; tip.style.top=e.clientY-44+'px'; }
+});
+
+// Step 2 ranking: [value, low, high]. The paper gives cog's predicted ranking only in Fig. 3a.
+const ref={e:[.45,.40,.50],p:[.52,.48,.56]};
+const ranks=[
+  ['Training',ref.e,ref.p,'<b>Reference</b>'],
+  ['Color',[.27,.22,.32],[.25,.18,.32],'<b>Encoded side flagged.</b> The rollout starts from it, so predicted isn’t assessed.'],
+  ['Square',[.77,.73,.81],[-.09,-.13,-.04],'<b>Predicted side flagged.</b> Encoded holds.'],
+  ['Cog',[.38,.32,.43],null,'<b>Nothing flagged.</b> Predicted stays near the reference (Fig. 3a).']];
+const X=v=>(v+.2)/1.2*100, fmt=v=>v.toFixed(2).replace('-','−');
+const mark=(a,k,y,name)=>a?`<i class="ci" style="--c:var(--${k});left:${X(a[1])}%;width:${X(a[2])-X(a[1])}%;top:calc(${y}% - 1px)"></i><i class="dot" data-tip="${name}: ${fmt(a[0])} [${fmt(a[1])}, ${fmt(a[2])}]" style="--c:var(--${k});left:${X(a[0])}%;top:${y}%"></i><span class="num" style="left:${X(a[2])}%;top:${y}%">${fmt(a[0])}</span>`:'';
+const band=(a,k)=>`<i class="band" style="--c:var(--${k});left:${X(a[1])}%;width:${X(a[2])-X(a[1])}%"></i>`;
+$('#rk').innerHTML=ranks.map(([n,e,p,v])=>`<div><h3 style="margin:0">${n}</h3></div><div class="tr">${band(ref.e,'enc')}${band(ref.p,'pred')}${mark(e,'enc',32,n+', encoded')}${mark(p,'pred',68,n+', predicted')}</div><div class="v"><span>${v}</span></div>`).join('')
+ +`<div class="sp" style="height:30px"></div><div class="ax" style="grid-column:2">${[0,.25,.5,.75,1].map(t=>`<span style="left:${X(t)}%">${t}</span>`).join('')}</div>`;
+
+// Table 1 of the paper: success [value, low, high] at 0, 20, 100 and 1000 target episodes.
+const T={
+ Color:{zs:[.02,0,.05],encoder:[[.32,.27,.37],[.57,.50,.63],[.61,.54,.69]],predictor:[[.06,.02,.11],[.04,0,.09],[.10,.06,.14]],full:[[.26,.21,.31],[.41,.35,.48],[.56,.50,.62]]},
+ Square:{zs:[0,0,0],encoder:[[.34,.25,.42],[.44,.38,.50],[.63,.57,.69]],predictor:[[.46,.39,.52],[.77,.71,.83],[.91,.87,.94]],full:[[.59,.52,.65],[.88,.81,.95],[.96,.93,.99]]},
+ Cog:{zs:[.44,.35,.53],encoder:[[.35,.28,.42],[.43,.38,.49],[.48,.41,.55]],predictor:[[.40,.31,.49],[.51,.42,.60],[.61,.53,.69]],full:[[.39,.34,.45],[.51,.42,.60],[.59,.53,.66]]}};
+const R=[['full','Full fine-tuning','full'],['predictor','Predictor only','pred'],['encoder','Encoder only','enc']], K=[0,20,100,1000];
+const cell=a=>`${fmt(a[0])} [${fmt(a[1])}, ${fmt(a[2])}]`;
+$('#tb').innerHTML=Object.entries(T).map(([w,d])=>R.map(([r,n])=>`<tr><td>${w}</td><td>${n}</td><td>${cell(d.zs)}</td>${d[r].map(a=>`<td>${cell(a)}</td>`).join('')}</tr>`).join('')).join('');
+$('#multi').innerHTML=Object.keys(T).map(w=>`<div><h3>${w}</h3><svg data-w="${w}" role="img" aria-label="Success after adaptation in ${w}. Values are in the table below."></svg></div>`).join('');
+const draw=s=>{
+  const W=s.clientWidth,H=270,l=34,r=12,t=14,b=46,d=T[s.dataset.w];
+  const x=i=>l+14+(W-l-r-28)*i/3, y=v=>t+(H-t-b)*(1-v);
+  let o=[0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#dfe2e7"/><text x="${l-8}" y="${y(v)+5}" text-anchor="end">${v}</text>`).join('')
+   +`<line x1="${l}" x2="${W-r}" y1="${y(.57)}" y2="${y(.57)}" stroke="#0c0d10" stroke-dasharray="4 4"/>`
+   +K.map((k,i)=>`<text x="${x(i)}" y="${H-b+22}" text-anchor="middle">${k}</text>`).join('')+`<text x="${(l+W-r)/2}" y="${H-3}" text-anchor="middle">target episodes</text>`;
+  R.forEach(([k,n,c],j)=>{
+    const a=[d.zs,...d[k]], off=(j-1)*5, px=i=>x(i)+(i?off:0);
+    o+=`<path d="M${a.map((q,i)=>px(i)+' '+y(q[0])).join('L')}" fill="none" stroke="var(--${c})" stroke-width="2"/>`;
+    a.forEach((q,i)=>{ if(!i)return;
+      o+=`<line x1="${px(i)}" x2="${px(i)}" y1="${y(q[1])}" y2="${y(q[2])}" stroke="var(--${c})" stroke-width="1.5"/><circle cx="${px(i)}" cy="${y(q[0])}" r="4.5" fill="var(--${c})" stroke="#fff" stroke-width="1.5"/><circle cx="${px(i)}" cy="${y(q[0])}" r="11" fill="transparent" data-tip="${n}, ${K[i]} episodes\n${cell(q)}"/>`; });
+  });
+  o+=`<circle cx="${x(0)}" cy="${y(d.zs[0])}" r="5" fill="#0c0d10" stroke="#fff" stroke-width="1.5"/><circle cx="${x(0)}" cy="${y(d.zs[0])}" r="12" fill="transparent" data-tip="Unadapted\n${cell(d.zs)}"/>`;
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+document.querySelectorAll('#multi svg').forEach(s=>ro.observe(s));
+
+$('#copy').onclick=async e=>{
+  try{ await navigator.clipboard.writeText($('#bib').textContent); e.target.textContent='BibTeX copied'; }
+  catch{ getSelection().selectAllChildren($('#bib')); e.target.textContent='Selected, press Ctrl or Cmd + C'; }
+  setTimeout(()=>e.target.textContent='Copy BibTeX',2500);
+};
+}
+</script>
+</body>
+</html>
